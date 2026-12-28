@@ -96,6 +96,7 @@ function ConfettiBurst({ burstKey }: { burstKey: number }) {
 export function ScrollGuideBot() {
   const [isOpen, setIsOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [heroScattered, setHeroScattered] = useState(false);
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
   const [currentSection, setCurrentSection] = useState<SectionId>("top");
   const [inputValue, setInputValue] = useState("");
@@ -125,6 +126,7 @@ export function ScrollGuideBot() {
   const seenSectionsRef = useRef<Set<SectionId>>(new Set(["top"]));
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const activeSectionRef = useRef<SectionId>("top");
+  const heroScatteredRef = useRef(false);
   const isOpenRef = useRef(false);
   const typingTimerRef = useRef<number | null>(null);
   const hopTimerRef = useRef<number | null>(null);
@@ -262,6 +264,22 @@ export function ScrollGuideBot() {
 
     const evaluateSection = () => {
       rafId = 0;
+
+      // Track when hero particle text begins scattering on scroll (with subtle hysteresis)
+      const heroEl = document.getElementById("top");
+      const heroHeight = heroEl?.getBoundingClientRect().height || window.innerHeight;
+      const scatterStart = Math.max(100, heroHeight * 0.14);
+      const scatterReset = Math.max(60, heroHeight * 0.09);
+      const nextScattered = heroScatteredRef.current
+        ? window.scrollY >= scatterReset
+        : window.scrollY >= scatterStart;
+
+      if (nextScattered !== heroScatteredRef.current) {
+        heroScatteredRef.current = nextScattered;
+        setHeroScattered(nextScattered);
+        if (nextScattered) triggerHop(false);
+      }
+
       const anchor = window.innerHeight * 0.45;
       let detected: SectionId = "top";
 
@@ -664,7 +682,17 @@ export function ScrollGuideBot() {
       )}
 
       <div className="flexy-dock">
-        {showBubble && (
+        {showBubble && !heroScattered && (
+          <button
+            type="button"
+            className="flexy-hello"
+            onClick={openPanel}
+          >
+            Hello, welcome
+          </button>
+        )}
+
+        {showBubble && heroScattered && (
           <div key={currentSection} className="flexy-toast" aria-live="polite">
             <button
               type="button"

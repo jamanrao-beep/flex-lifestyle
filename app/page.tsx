@@ -22,12 +22,12 @@ export default function Home() {
       <header className="nav">
         <a
           href="#top"
-          className="d"
+          className="d nav-brand"
           style={{ fontSize: 22, letterSpacing: "-.02em" }}
         >
           FLEX LIFESTYLE
         </a>
-        <nav style={{ display: "flex", gap: 26, alignItems: "center" }}>
+        <nav className="nav-links" style={{ display: "flex", gap: 26, alignItems: "center" }}>
           <a href="#capabilities" className="m" style={{ color: "#fff" }}>
             Capabilities
           </a>
@@ -70,7 +70,7 @@ export default function Home() {
             We build the apps people return to. Mobile apps, websites and
             backends from a team of four.
           </p>
-          <span className="m">Move your mouse &nbsp;/&nbsp; Scroll</span>
+          <span className="m hero-foot-hint">Move your mouse &nbsp;/&nbsp; Scroll</span>
         </div>
       </section>
 
@@ -135,7 +135,7 @@ export default function Home() {
       </section>
 
       <footer
-        className="pad"
+        className="pad site-footer"
         style={{
           background: "#0b0b0a",
           color: "#bdbab0",

@@ -202,10 +202,16 @@ export function ParticleTextCanvas({
     let pointerY = -9;
 
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
       pointerX = event.clientX;
       pointerY = event.clientY;
     };
+    const onPointerLeaveWindow = () => {
+      pointerX = -9999;
+      pointerY = -9999;
+    };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerleave", onPointerLeaveWindow);
 
     const buildParticles = async () => {
       const fontFamily = getArchivoFontFamily();
@@ -340,6 +346,7 @@ export function ParticleTextCanvas({
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(resizeTimeout);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerleave", onPointerLeaveWindow);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       if (points) {

@@ -61,8 +61,8 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     titleLines: ["Zono", "Fit"],
     description:
       "Users turn money into credits and walk into any partner gym. Live on Google Play.",
-    ctaLabel: "Visit zonofit.app",
-    href: "https://zonofit.app",
+    ctaLabel: "Visit zonofit.com",
+    href: "https://zonofit.com",
     external: true,
     stickyTop: "112px",
     background: "#f4f2ec",
@@ -94,8 +94,8 @@ export interface ShowcaseProject {
 
 export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
   {
-    href: "https://zonofit.app",
-    domain: "zonofit.app",
+    href: "https://zonofit.com",
+    domain: "zonofit.com",
     category: "Website",
     title: "ZonoFit",
     description:

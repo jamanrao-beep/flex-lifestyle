@@ -10,7 +10,7 @@ type FilterKey = "all" | "websites" | "apps" | "store";
 type ViewMode = "orbit" | "stage" | "index";
 
 const DOMAIN_FILTER: Record<string, Exclude<FilterKey, "all">> = {
-  "zonofit.app": "websites",
+  "zonofit.com": "websites",
   "synascolection.com": "store",
   "sainicahealthcare.com": "websites",
   "badrikedardevelopers.com": "websites",
@@ -33,13 +33,13 @@ type OrbitStyle = CSSProperties & {
 };
 
 const ORBIT_SLOTS: OrbitStyle[] = [
-  { left: "2%", top: "20px", "--z": "85px", "--d": "10s", "--dl": "-1s" },
-  { left: "54%", top: "60px", "--z": "-110px", "--d": "9s", "--dl": "-2s" },
-  { left: "7%", top: "540px", "--z": "-35px", "--d": "11s", "--dl": "-4s" },
-  { left: "56%", top: "580px", "--z": "115px", "--d": "10s", "--dl": "-6s" },
-  { left: "3%", top: "1060px", "--z": "60px", "--d": "8.5s", "--dl": "-2.5s" },
-  { left: "53%", top: "1090px", "--z": "-80px", "--d": "12s", "--dl": "-4.5s" },
-  { left: "28%", top: "1580px", "--z": "50px", "--d": "9.5s", "--dl": "-7s" },
+  { left: "2%", top: "90px", "--z": "55px", "--d": "10s", "--dl": "-1s" },
+  { left: "54%", top: "130px", "--z": "-100px", "--d": "9s", "--dl": "-2s" },
+  { left: "7%", top: "610px", "--z": "-35px", "--d": "11s", "--dl": "-4s" },
+  { left: "56%", top: "650px", "--z": "100px", "--d": "10s", "--dl": "-6s" },
+  { left: "3%", top: "1130px", "--z": "55px", "--d": "8.5s", "--dl": "-2.5s" },
+  { left: "53%", top: "1160px", "--z": "-80px", "--d": "12s", "--dl": "-4.5s" },
+  { left: "28%", top: "1650px", "--z": "45px", "--d": "9.5s", "--dl": "-7s" },
 ];
 
 function padIndex(n: number): string {
@@ -159,10 +159,10 @@ export function FloatingShowcase() {
   // Adjust Orbit container height cleanly based on how many filtered cards show
   const orbitHeight = useMemo(() => {
     const count = filteredProjects.length;
-    if (count <= 2) return 520;
-    if (count <= 4) return 1060;
-    if (count <= 6) return 1580;
-    return 2060;
+    if (count <= 2) return 590;
+    if (count <= 4) return 1130;
+    if (count <= 6) return 1650;
+    return 2130;
   }, [filteredProjects.length]);
 
   return (

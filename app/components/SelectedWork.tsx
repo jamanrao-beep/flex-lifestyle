@@ -453,12 +453,12 @@ function ZonoFitAppCard({
                 <span>App only</span>
               </div>
               <a
-                href="https://zonofit.app"
+                href="https://zonofit.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="pj-cta"
               >
-                Visit zonofit.app <span className="arr">&rarr;</span>
+                Visit zonofit.com <span className="arr">&rarr;</span>
               </a>
             </div>
           </div>
