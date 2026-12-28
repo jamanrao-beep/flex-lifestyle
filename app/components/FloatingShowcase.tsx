@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SHOWCASE_PROJECTS, type ShowcaseProject } from "../data/portfolio";
 import { StarfieldCanvas } from "./StarfieldCanvas";
 
 type FilterKey = "all" | "websites" | "apps" | "store";
-type ViewMode = "stage" | "index";
+type ViewMode = "orbit" | "stage" | "index";
 
 const DOMAIN_FILTER: Record<string, Exclude<FilterKey, "all">> = {
   "zonofit.app": "websites",
@@ -24,6 +24,22 @@ const FILTER_TABS: { key: FilterKey; label: string }[] = [
   { key: "websites", label: "Websites" },
   { key: "apps", label: "Apps & AI" },
   { key: "store", label: "Store" },
+];
+
+type OrbitStyle = CSSProperties & {
+  "--z": string;
+  "--d": string;
+  "--dl": string;
+};
+
+const ORBIT_SLOTS: OrbitStyle[] = [
+  { left: "2%", top: "20px", "--z": "85px", "--d": "10s", "--dl": "-1s" },
+  { left: "54%", top: "60px", "--z": "-110px", "--d": "9s", "--dl": "-2s" },
+  { left: "7%", top: "540px", "--z": "-35px", "--d": "11s", "--dl": "-4s" },
+  { left: "56%", top: "580px", "--z": "115px", "--d": "10s", "--dl": "-6s" },
+  { left: "3%", top: "1060px", "--z": "60px", "--d": "8.5s", "--dl": "-2.5s" },
+  { left: "53%", top: "1090px", "--z": "-80px", "--d": "12s", "--dl": "-4.5s" },
+  { left: "28%", top: "1580px", "--z": "50px", "--d": "9.5s", "--dl": "-7s" },
 ];
 
 function padIndex(n: number): string {
@@ -50,8 +66,9 @@ function clearTilt(event: ReactPointerEvent<HTMLDivElement>) {
 
 export function FloatingShowcase() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const sceneRef = useRef<HTMLDivElement | null>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
-  const [viewMode, setViewMode] = useState<ViewMode>("stage");
+  const [viewMode, setViewMode] = useState<ViewMode>("orbit");
   const [selectedDomain, setSelectedDomain] = useState<string>(
     SHOWCASE_PROJECTS[0].domain
   );
@@ -86,16 +103,40 @@ export function FloatingShowcase() {
     selectProject(next, true);
   };
 
+  // Gentle 3D space perspective tilt for Orbit view
+  useEffect(() => {
+    if (viewMode !== "orbit") return;
+    const section = sectionRef.current;
+    const scene = sceneRef.current;
+    if (!section || !scene) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const rect = section.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+      const y = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+      scene.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
+      scene.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
+    };
+
+    section.addEventListener("pointermove", handlePointerMove);
+    return () => {
+      section.removeEventListener("pointermove", handlePointerMove);
+    };
+  }, [viewMode]);
+
   // Gentle auto-toggle between 2 screenshots of the currently focused project
   useEffect(() => {
-    if (paused || activeProject.screenshots.length < 2) return;
+    if (viewMode !== "stage" || paused || activeProject.screenshots.length < 2) {
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const timer = window.setInterval(() => {
       setActiveShotIdx((prev) => (prev + 1) % activeProject.screenshots.length);
     }, 4800);
     return () => window.clearInterval(timer);
-  }, [paused, activeProject.domain, activeProject.screenshots.length]);
+  }, [viewMode, paused, activeProject.domain, activeProject.screenshots.length]);
 
   const filterCounts = useMemo(() => {
     return {
@@ -115,12 +156,22 @@ export function FloatingShowcase() {
     (p) => p.domain === activeProject.domain
   );
 
+  // Adjust Orbit container height cleanly based on how many filtered cards show
+  const orbitHeight = useMemo(() => {
+    const count = filteredProjects.length;
+    if (count <= 2) return 520;
+    if (count <= 4) return 1060;
+    if (count <= 6) return 1580;
+    return 2060;
+  }, [filteredProjects.length]);
+
   return (
     <section
       ref={sectionRef}
       className="space showcase-v2"
       id="more"
       onKeyDown={(event) => {
+        if (viewMode !== "stage") return;
         if (event.key === "ArrowRight") stepProject(1);
         if (event.key === "ArrowLeft") stepProject(-1);
       }}
@@ -141,7 +192,11 @@ export function FloatingShowcase() {
           </div>
 
           <div className="showcase-toolbar">
-            <div className="showcase-filters" role="tablist" aria-label="Filter projects">
+            <div
+              className="showcase-filters"
+              role="tablist"
+              aria-label="Filter projects"
+            >
               {FILTER_TABS.map((tab) => (
                 <button
                   key={tab.key}
@@ -167,25 +222,105 @@ export function FloatingShowcase() {
             </div>
 
             <div className="showcase-views" role="group" aria-label="View mode">
-              <button
-                type="button"
-                className={`sc-view-btn${viewMode === "stage" ? " is-active" : ""}`}
-                onClick={() => setViewMode("stage")}
-              >
-                Stage
-              </button>
-              <button
-                type="button"
-                className={`sc-view-btn${viewMode === "index" ? " is-active" : ""}`}
-                onClick={() => setViewMode("index")}
-              >
-                Index
-              </button>
+              {(["orbit", "stage", "index"] as ViewMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={viewMode === mode}
+                  className={`sc-view-btn${viewMode === mode ? " is-active" : ""}`}
+                  onClick={() => setViewMode(mode)}
+                >
+                  {mode === "orbit" ? "Orbit" : mode === "stage" ? "Stage" : "Index"}
+                </button>
+              ))}
             </div>
           </div>
         </div>
 
-        {viewMode === "stage" ? (
+        {viewMode === "orbit" && (
+          <div className="orbit orbit-v2" style={{ height: orbitHeight }}>
+            <div ref={sceneRef} className="scene3d">
+              <div
+                className="ring"
+                style={{ left: "35%", top: "10%", width: 340, height: 340 }}
+              />
+              <div
+                className="ring"
+                style={{
+                  left: "5%",
+                  top: "44%",
+                  width: 240,
+                  height: 240,
+                  animationDuration: "44s",
+                }}
+              />
+              <div
+                className="ring"
+                style={{
+                  right: "6%",
+                  top: "68%",
+                  width: 200,
+                  height: 200,
+                  animationDuration: "36s",
+                }}
+              />
+
+              {filteredProjects.map((project, idx) => (
+                <a
+                  key={project.domain}
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="fc fc-v2"
+                  style={ORBIT_SLOTS[idx] ?? ORBIT_SLOTS[0]}
+                >
+                  <div className="bw">
+                    <div className="bar">
+                      <i />
+                      <i />
+                      <i />
+                      <span className="m">{project.domain}</span>
+                    </div>
+                    <div className="ph shots">
+                      {project.screenshots.map((shot, sIdx) => (
+                        <Image
+                          key={shot.src}
+                          src={shot.src}
+                          alt={shot.alt}
+                          fill
+                          sizes="(max-width: 900px) 100vw, 420px"
+                          className={sIdx === 1 ? "s2" : undefined}
+                          style={
+                            shot.animationDelay
+                              ? { animationDelay: shot.animationDelay }
+                              : undefined
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="fc-meta-row">
+                    <span className="m" style={{ color: "#e2c48d" }}>
+                      {padIndex(idx)}
+                    </span>
+                    <span className="m" style={{ color: "#a9a69b" }}>
+                      {project.category}
+                    </span>
+                  </div>
+                  <div className="d" style={{ fontSize: 28, margin: "8px 0 8px" }}>
+                    {project.title}
+                  </div>
+                  <p>{project.description}</p>
+                  <span className="lk">
+                    Visit live site <span className="arr">&rarr;</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {viewMode === "stage" && (
           <>
             <div
               className="sc-spotlight"
@@ -252,7 +387,11 @@ export function FloatingShowcase() {
                     </div>
                     <span className="m sc-bar-url">{activeProject.domain}</span>
                     {activeProject.screenshots.length > 1 && (
-                      <div className="sc-shot-tabs" role="tablist" aria-label="Screenshots">
+                      <div
+                        className="sc-shot-tabs"
+                        role="tablist"
+                        aria-label="Screenshots"
+                      >
                         {activeProject.screenshots.map((shot, idx) => (
                           <button
                             key={shot.src}
@@ -327,7 +466,9 @@ export function FloatingShowcase() {
               })}
             </div>
           </>
-        ) : (
+        )}
+
+        {viewMode === "index" && (
           <div className="sc-index-layout">
             <ul className="sc-index-list">
               {filteredProjects.map((project, idx) => {
@@ -354,7 +495,7 @@ export function FloatingShowcase() {
                       className="sc-idx-ext"
                       aria-label={`Visit ${project.title}`}
                     >
-                      &nearr;
+                      &#8599;
                     </a>
                   </li>
                 );

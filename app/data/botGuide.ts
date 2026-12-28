@@ -15,6 +15,20 @@ export interface SectionGuide {
   detail: string;
 }
 
+export interface PollOption {
+  id: string;
+  label: string;
+  reply: string;
+  whatsappText?: string;
+}
+
+export interface MiniPoll {
+  id: string;
+  tag: string;
+  question: string;
+  options: PollOption[];
+}
+
 export const WHATSAPP_NUMBER = "916305829190";
 
 export function buildWhatsAppLink(message: string): string {
@@ -67,9 +81,9 @@ export const SECTION_GUIDES: Record<SectionId, SectionGuide> = {
     label: "Showcase",
     tag: "004 · Also built",
     bubble:
-      "7 live sites ready to explore — switch between Stage view and Index view!",
+      "7 live sites floating in space — toggle between Orbit, Stage, and Index views!",
     detail:
-      "Filter by category, click any thumbnail to throw it onto the big spotlight stage, or flip to Index view to scan all 7 quickly — jewellery, pharma, real estate, hotel, AI tool, and a live CRM.",
+      "Drift through the 3D Orbit space section, throw any site onto the big Stage spotlight, or switch to Index to scan all 7 fast — jewellery, pharma, real estate, hotel, AI tool, and a live CRM.",
   },
   stats: {
     id: "stats",
@@ -98,6 +112,124 @@ export const FUNNY_INCIDENTS: string[] = [
   "Staging confession: while testing Table Secret's QR ordering late at night, we accidentally fired 14 virtual plates of paneer tikka to Table 1. Very glad that wasn't hooked up to a real kitchen printer.",
   "Hardest engineering problem of the year wasn't PostgreSQL or WebSockets. It was a 22-minute debate over 8px vs 10px button border-radius. We compromised and picked 999px.",
   "Classic team-of-four incident: someone pushed a 'tiny 1-line CSS cleanup' and launched the navbar cleanly off the left side of every laptop screen for about 90 unforgettable seconds.",
+  "Once we zipped up 'final_final_v3_REAL', celebrated for ten seconds, opened it one more time — and spotted a giant typo in our own headline. Humbling.",
+  "Peak debugging energy: four builders staring dead-silent at a broken endpoint for 12 minutes until someone whispered, 'Wait... did we start the backend server?'",
+  "Tested dark mode outdoors at 100% brightness and momentarily forgot why we couldn't see anything except our own confused reflections.",
+  "Our legendary '5-minute quick sync' turned into a 45-minute heated ranking of the best chai stalls near the desk. Zero bugs fixed, massive morale boost.",
+  "Somewhere in an old branch there is a variable named temp2 that was created 'just for two minutes' and bravely survived three full releases.",
+  "The four most dangerous words before shipping anything: 'Just one tiny tweak.' We say it anyway. Every single time.",
+];
+
+export const FUN_OPENERS: string[] = [
+  "Fun warm-up: I'm 40% scroll guide, 60% studio gossip. Ask me for a random fun one anytime!",
+  "Bonus perk of scrolling with me: I drop one random behind-the-scenes laugh whenever you want.",
+  "Pro tip: hit 'Random fun' below — I keep a deck of our funniest dev moments and tiny polls.",
+  "Between us, the humans wrote the code; I'm just here to crack jokes and point at the good stuff.",
+];
+
+export const MINI_POLLS: MiniPoll[] = [
+  {
+    id: "theme",
+    tag: "Quick poll",
+    question: "Be honest — Dark mode or Light mode while you browse?",
+    options: [
+      {
+        id: "dark",
+        label: "Dark mode",
+        reply:
+          "Respect. Our hero particle canvas and obsidian showcase were basically built for you.",
+      },
+      {
+        id: "light",
+        label: "Light mode",
+        reply:
+          "A brave soul! That's why our Capabilities path and Selected Work sit on warm cream paper.",
+      },
+      {
+        id: "both",
+        label: "Both!",
+        reply:
+          "Exactly why this site flips from obsidian black to cream paper and back again. Great taste.",
+      },
+    ],
+  },
+  {
+    id: "tabs",
+    tag: "Quick poll",
+    question: "How many browser tabs are open on your device right now?",
+    options: [
+      {
+        id: "low",
+        label: "Under 10",
+        reply:
+          "Teach us your discipline. Between us, we don't know what a clean tab bar looks like anymore.",
+      },
+      {
+        id: "mid",
+        label: "10 to 30",
+        reply:
+          "Healthy builder energy. Every single one of those tabs is definitely 'important for later'.",
+      },
+      {
+        id: "high",
+        label: "Don't ask",
+        reply:
+          "Safe space! At least our site is one of the fun ones sitting in that horizontal sea of favicons.",
+      },
+    ],
+  },
+  {
+    id: "fuel",
+    tag: "Quick poll",
+    question: "What fuels your best late-night ideas?",
+    options: [
+      {
+        id: "chai",
+        label: "Chai",
+        reply:
+          "Immediate green flag. Half our commits were powered by masala chai and stubborn optimism.",
+      },
+      {
+        id: "coffee",
+        label: "Coffee",
+        reply:
+          "Strong choice. Two cups in and suddenly every UI tweak feels like a masterpiece.",
+      },
+      {
+        id: "panic",
+        label: "Pure panic",
+        reply:
+          "Honestly? Respect the honesty. Nothing sharpens CSS like a deadline at 11:55 PM.",
+      },
+    ],
+  },
+  {
+    id: "goal",
+    tag: "Quick poll",
+    question: "What brought you by FLEX LIFESTYLE today?",
+    options: [
+      {
+        id: "app",
+        label: "Need an app",
+        reply:
+          "Say less! We ship iOS & Android from one React Native / Expo codebase. Want to drop us two lines on WhatsApp?",
+        whatsappText: "Hi FLEX LIFESTYLE, I'm exploring a mobile app build.",
+      },
+      {
+        id: "site",
+        label: "Need a site",
+        reply:
+          "Awesome — fast Next.js sites with booking, store, or enquiry flows. Tap below whenever you're ready to chat.",
+        whatsappText: "Hi FLEX LIFESTYLE, I'd like to talk about a website.",
+      },
+      {
+        id: "explore",
+        label: "Just exploring",
+        reply:
+          "Best kind of visitor! Hit 'Random fun' if you want a laugh while scrolling through the builds.",
+      },
+    ],
+  },
 ];
 
 export const PROJECT_STARTERS = [
@@ -134,71 +266,136 @@ export const PROJECT_STARTERS = [
 ] as const;
 
 export const QUICK_REPLIES = [
+  { id: "random", label: "Random fun" },
+  { id: "poll", label: "Quick poll" },
   { id: "more", label: "More detail" },
-  { id: "funny", label: "Funny story" },
   { id: "brief", label: "Start a project" },
-  { id: "next", label: "Next section \u2193" },
+  { id: "next", label: "Next \u2193" },
 ] as const;
+
+export function pickRandom<T>(list: readonly T[], exclude?: T): T {
+  if (list.length <= 1) return list[0];
+  const candidates = exclude ? list.filter((item) => item !== exclude) : list;
+  const pool = candidates.length > 0 ? candidates : list;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+export const STORY_REACTIONS = {
+  haha: [
+    "Glad you laughed! Real builders make weird mistakes — we just fix them fast and keep the receipts.",
+    "Haha, yeah — if we ever wrote a book of staging bugs, chapter one would just be 'Why is it only broken on Friday?'",
+    "Noted! Adding you to the unofficial fan club of our questionable late-night commits.",
+  ],
+  relatable: [
+    "RIGHT?! Every dev team swears it won't happen again... until the very next sprint.",
+    "Feels good knowing it's not just our four laptops haunted by tiny typos.",
+    "One day we'll fix a bug on the first try. Today is probably not that day, though.",
+  ],
+} as const;
+
+export interface KeywordReply {
+  text: string;
+  tag?: string;
+  whatsappText?: string;
+  isStory?: boolean;
+  poll?: MiniPoll;
+}
 
 export function getKeywordReply(
   rawQuery: string,
   currentSection: SectionId,
-  nextStory: () => string
-): { text: string; whatsappText?: string; isStory?: boolean } {
+  nextStory: () => string,
+  nextPoll: () => MiniPoll
+): KeywordReply {
   const q = rawQuery.toLowerCase().trim();
 
-  if (/joke|funny|story|incident|fail|bug|mess|laugh|another/.test(q)) {
-    return { text: nextStory(), isStory: true };
+  if (/poll|quiz|game|bored|play/.test(q)) {
+    const poll = nextPoll();
+    return { tag: poll.tag, text: poll.question, poll };
+  }
+  if (/joke|funny|story|incident|fail|bug|mess|laugh|another|random|fun/.test(q)) {
+    return { tag: "Studio moment", text: nextStory(), isStory: true };
   }
   if (/price|cost|budget|rate|charge|quote|how much|fee/.test(q)) {
     return {
-      text: "Pricing depends on scope — a landing site is very different from a React Native app + CRM. Drop us two lines on WhatsApp and we'll give you a straightforward estimate.",
+      tag: "Pricing",
+      text: pickRandom([
+        "Pricing depends on scope — a clean landing site is very different from a React Native app + CRM. Drop two lines on WhatsApp for a straight estimate.",
+        "No fake menu prices here! Tell us roughly what you're building on WhatsApp and we'll reply with an honest range.",
+      ]),
       whatsappText: `Hi FLEX LIFESTYLE, I'd like a rough estimate for: ${rawQuery}`,
     };
   }
   if (/time|timeline|long|week|day|fast|deadline|when/.test(q)) {
     return {
-      text: "Focused sites move fast; full apps and custom CRMs take longer depending on integrations. Share your target date on WhatsApp and we'll be upfront about what fits.",
+      tag: "Timeline",
+      text: pickRandom([
+        "Focused sites move fast; full apps and custom CRMs depend on integrations. Share your target date on WhatsApp and we'll be upfront about what fits.",
+        "We're a team of four, so feedback loops stay super short. Message us your timeline and we'll map a realistic plan.",
+      ]),
       whatsappText: `Hi FLEX LIFESTYLE, I have a timeline question: ${rawQuery}`,
     };
   }
   if (/app|mobile|android|ios|react native|expo|play store|zonofit|table/.test(q)) {
     return {
+      tag: "Mobile apps",
       text: "Mobile apps are our sweet spot — iOS & Android from one React Native / Expo codebase (like Table Secret and ZonoFit on Google Play).",
       whatsappText: `Hi FLEX LIFESTYLE, I want to talk about a mobile app: ${rawQuery}`,
     };
   }
   if (/bot|whatsapp|call bot|crm|automation|ai|agent/.test(q)) {
     return {
-      text: "We build WhatsApp bots, AI call bots, and custom ledger CRMs (like BKD CRM) to automate follow-ups and sales tracking.",
+      tag: "Automation",
+      text: "We build WhatsApp bots, AI call bots, and custom ledger CRMs (like BKD CRM) to cut out manual follow-ups and messy spreadsheets.",
       whatsappText: `Hi FLEX LIFESTYLE, I'm interested in automation / CRM: ${rawQuery}`,
     };
   }
   if (/web|site|next|store|ecommerce|seo|marketing|social|instagram|brand/.test(q)) {
     return {
+      tag: "Web & growth",
       text: "Fast Next.js sites with booking, enquiry, or e-commerce flows — plus SEO, Instagram/social, Google & Meta ads, and branding.",
       whatsappText: `Hi FLEX LIFESTYLE, I'm looking for a website / growth help: ${rawQuery}`,
     };
   }
   if (/who|team|four|4|about|people|you guys/.test(q)) {
     return {
-      text: "We're a tight team of four builders behind 29 public GitHub repos and a Top 10 hackathon finish. You talk directly with the people designing and coding your build.",
+      tag: "The team",
+      text: "Four builders behind 29 public GitHub repos and a Top 10 hackathon finish. You talk directly with the people designing and coding your build.",
     };
   }
-  if (/^(hi|hey|hello|yo|hola|sup)\b/.test(q)) {
+  if (/^(hi|hey|hello|yo|hola|sup|hii+)\b/.test(q)) {
     return {
-      text: `Hey! We're currently at "${SECTION_GUIDES[currentSection].tag}". Want the details here, a funny studio incident, or help kicking off a project brief?`,
+      tag: "Hey there",
+      text: pickRandom([
+        `Hey! We're currently at "${SECTION_GUIDES[currentSection].tag}". Want the scoop here, a random funny story, or a quick poll?`,
+        "Yo! Welcome in — ask me anything, hit 'Random fun' for a studio laugh, or let's prep a project brief.",
+        `Hey! Good to see you at ${SECTION_GUIDES[currentSection].label}. I've got studio stories, quick polls, and a direct line to the team!`,
+      ]),
+    };
+  }
+  if (/thanks|thank you|cool|nice|awesome|great|love/.test(q)) {
+    return {
+      tag: "Flexy",
+      text: pickRandom([
+        "You're awesome! Wait till you hit the Showcase — or poke 'Random fun' before you go.",
+        "Appreciate you! Whenever you're ready to build something cool, the humans are one WhatsApp tap away.",
+      ]),
     };
   }
   if (/contact|talk|whatsapp|email|call|hire|project|start/.test(q)) {
     return {
+      tag: "Direct line",
       text: "Tap below to open WhatsApp directly with our team, or email jamanrao@gmail.com. No pressure, just a straight chat.",
       whatsappText: "Hi FLEX LIFESTYLE, I'd like to talk about a project.",
     };
   }
 
   return {
-    text: "Great question for the humans on the team (I'm just the fast-talking guide). Send it straight to them on WhatsApp with one tap!",
+    tag: "Flexy",
+    text: pickRandom([
+      "Ooh, good one — let me hand that straight to the humans on the team! One tap sends it to WhatsApp.",
+      "I'm only 12% smart enough for that one — send it to our team of four on WhatsApp and they'll sort you out!",
+    ]),
     whatsappText: `Hi FLEX LIFESTYLE, ${rawQuery}`,
   };
 }
