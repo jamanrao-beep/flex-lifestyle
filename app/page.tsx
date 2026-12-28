@@ -1,6 +1,7 @@
 import { CapabilitiesPath } from "./components/CapabilitiesPath";
 import { FloatingShowcase } from "./components/FloatingShowcase";
 import { ParticleTextCanvas } from "./components/ParticleTextCanvas";
+import { ScrollGuideBot } from "./components/ScrollGuideBot";
 import { WelcomeSplash } from "./components/WelcomeSplash";
 import {
   FOOTER_LINKS,
@@ -183,6 +184,7 @@ export default function Home() {
       <FloatingShowcase />
 
       <section
+        id="stats"
         className="pad"
         style={{
           display: "grid",
@@ -274,6 +276,8 @@ export default function Home() {
           ))}
         </span>
       </footer>
+
+      <ScrollGuideBot />
     </>
   );
 }
