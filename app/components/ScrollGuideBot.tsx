@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   buildWhatsAppLink,
   FUNNY_INCIDENTS,
   getKeywordReply,
+  PROJECT_STARTERS,
   QUICK_REPLIES,
   SECTION_GUIDES,
   SECTION_ORDER,
@@ -18,63 +20,28 @@ interface ChatMessage {
   text: string;
   tag?: string;
   whatsappText?: string;
+  isStory?: boolean;
+  showStarters?: boolean;
 }
 
 const DEFAULT_WHATSAPP_MSG =
   "Hi FLEX LIFESTYLE, I'd like to talk about a project.";
 
-function BotMascotIcon({
-  pupilX = 0,
-  pupilY = 0,
-}: {
-  pupilX?: number;
-  pupilY?: number;
-}) {
+function BotAvatar({ size }: { size: number }) {
   return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
+    <span
+      className="flexy-avatar"
+      style={{ width: size, height: size }}
       aria-hidden="true"
-      className="flexy-icon"
     >
-      {/* Minimal editorial visor head — sharp geometry, no circular status dots */}
-      <rect x="6" y="3" width="16" height="2" fill="#e2c48d" />
-      <rect x="13" y="5" width="2" height="3" fill="#e2c48d" />
-      <rect
-        x="3"
-        y="8"
-        width="22"
-        height="16"
-        rx="4"
-        fill="#111110"
-        stroke="#e2c48d"
-        strokeWidth="1.75"
+      <Image
+        src="/img/flexy-bot.jpg"
+        alt=""
+        fill
+        sizes={`${size * 2}px`}
+        className="flexy-avatar-img"
       />
-      <rect x="6.5" y="11.5" width="15" height="6.5" rx="2" fill="#1e1c18" />
-      <g transform={`translate(${pupilX.toFixed(1)}, ${pupilY.toFixed(1)})`}>
-        <rect
-          x="9"
-          y="13.2"
-          width="3"
-          height="3.2"
-          rx="0.6"
-          fill="#e2c48d"
-          className="flexy-eye"
-        />
-        <rect
-          x="16"
-          y="13.2"
-          width="3"
-          height="3.2"
-          rx="0.6"
-          fill="#e2c48d"
-          className="flexy-eye"
-        />
-      </g>
-      <rect x="11" y="20.2" width="6" height="1.5" rx="0.75" fill="#e8e6df" />
-    </svg>
+    </span>
   );
 }
 
@@ -84,7 +51,9 @@ export function ScrollGuideBot() {
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
   const [currentSection, setCurrentSection] = useState<SectionId>("top");
   const [inputValue, setInputValue] = useState("");
-  const [pupilOffset, setPupilOffset] = useState({ x: 0, y: 0 });
+  const [isTyping, setIsTyping] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [reactedStoryIds, setReactedStoryIds] = useState<number[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 1,
@@ -99,14 +68,37 @@ export function ScrollGuideBot() {
   const seenSectionsRef = useRef<Set<SectionId>>(new Set(["top"]));
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const activeSectionRef = useRef<SectionId>("top");
+  const isOpenRef = useRef(false);
+  const typingTimerRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
 
-  const appendMessage = useCallback(
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  const appendMessage = useCallback((msg: Omit<ChatMessage, "id">) => {
+    const id = msgIdRef.current++;
+    setMessages((prev) => [...prev.slice(-24), { ...msg, id }]);
+    return id;
+  }, []);
+
+  const replyWithBeat = useCallback(
     (msg: Omit<ChatMessage, "id">) => {
-      const id = msgIdRef.current++;
-      setMessages((prev) => [...prev.slice(-19), { ...msg, id }]);
+      if (typingTimerRef.current !== null) {
+        window.clearTimeout(typingTimerRef.current);
+      }
+      if (reducedMotionRef.current) {
+        appendMessage(msg);
+        return;
+      }
+      setIsTyping(true);
+      typingTimerRef.current = window.setTimeout(() => {
+        setIsTyping(false);
+        appendMessage(msg);
+        typingTimerRef.current = null;
+      }, 360);
     },
-    []
+    [appendMessage]
   );
 
   const getNextStory = useCallback(() => {
@@ -115,7 +107,19 @@ export function ScrollGuideBot() {
     return story;
   }, []);
 
-  // Delay initial bubble peek slightly so the welcome curtain lifts first
+  const goToNextSection = useCallback(() => {
+    const idx = SECTION_ORDER.indexOf(activeSectionRef.current);
+    const nextIdx = (idx + 1) % SECTION_ORDER.length;
+    const targetId = SECTION_ORDER[nextIdx];
+    const target = document.getElementById(targetId);
+    if (target) {
+      target.scrollIntoView({
+        behavior: reducedMotionRef.current ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  }, []);
+
   useEffect(() => {
     reducedMotionRef.current = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -124,31 +128,21 @@ export function ScrollGuideBot() {
       () => setReady(true),
       reducedMotionRef.current ? 150 : 3400
     );
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Subtle eye tracking toward cursor (skipped for reduced motion)
-  useEffect(() => {
-    if (reducedMotionRef.current) return;
-    const handleMove = (event: PointerEvent) => {
-      const nx = (event.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
-      const ny = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
-      setPupilOffset({
-        x: Math.max(-1.2, Math.min(1.2, nx * 1.2)),
-        y: Math.max(-1.0, Math.min(1.0, ny * 1.0)),
-      });
+    return () => {
+      window.clearTimeout(timer);
+      if (typingTimerRef.current !== null) {
+        window.clearTimeout(typingTimerRef.current);
+      }
     };
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    return () => window.removeEventListener("pointermove", handleMove);
   }, []);
 
-  // Scroll-aware section guide detection
+  // Scroll-aware section tracking
   useEffect(() => {
     let rafId = 0;
 
     const evaluateSection = () => {
       rafId = 0;
-      const anchor = window.innerHeight * 0.46;
+      const anchor = window.innerHeight * 0.45;
       let detected: SectionId = "top";
 
       for (const id of SECTION_ORDER) {
@@ -177,15 +171,17 @@ export function ScrollGuideBot() {
             text: guide.bubble,
             whatsappText:
               detected === "contact" ? DEFAULT_WHATSAPP_MSG : undefined,
+            showStarters: detected === "contact",
           });
+          if (!isOpenRef.current) {
+            setUnreadCount((c) => Math.min(c + 1, 9));
+          }
         }
       }
     };
 
     const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(evaluateSection);
-      }
+      if (!rafId) rafId = window.requestAnimationFrame(evaluateSection);
     };
 
     evaluateSection();
@@ -199,16 +195,12 @@ export function ScrollGuideBot() {
     };
   }, [appendMessage]);
 
-  // Keep chat scrolled to newest message when open
   useEffect(() => {
     if (!isOpen) return;
     const body = scrollBodyRef.current;
-    if (body) {
-      body.scrollTop = body.scrollHeight;
-    }
-  }, [messages, isOpen]);
+    if (body) body.scrollTop = body.scrollHeight;
+  }, [messages, isTyping, isOpen]);
 
-  // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -218,12 +210,18 @@ export function ScrollGuideBot() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
+  const openPanel = () => {
+    setIsOpen(true);
+    setBubbleDismissed(false);
+    setUnreadCount(0);
+  };
+
   const handleQuickReply = (id: (typeof QUICK_REPLIES)[number]["id"]) => {
     const guide = SECTION_GUIDES[currentSection];
 
     if (id === "more") {
-      appendMessage({ sender: "user", text: "Tell me more about this" });
-      appendMessage({
+      appendMessage({ sender: "user", text: "More detail on this" });
+      replyWithBeat({
         sender: "bot",
         tag: guide.tag,
         text: guide.detail,
@@ -234,32 +232,59 @@ export function ScrollGuideBot() {
     }
 
     if (id === "funny") {
-      appendMessage({ sender: "user", text: "Tell me a funny incident" });
-      appendMessage({
+      appendMessage({ sender: "user", text: "Tell me a funny story" });
+      const storyNum = (storyIndexRef.current % FUNNY_INCIDENTS.length) + 1;
+      replyWithBeat({
         sender: "bot",
-        tag: `Story #${((storyIndexRef.current) % FUNNY_INCIDENTS.length) + 1}`,
+        tag: `Story #${storyNum}`,
         text: getNextStory(),
+        isStory: true,
       });
       return;
     }
 
-    if (id === "build") {
-      appendMessage({ sender: "user", text: "What do you build?" });
-      appendMessage({
+    if (id === "brief") {
+      appendMessage({ sender: "user", text: "I want to start a project" });
+      replyWithBeat({
         sender: "bot",
-        tag: "Full stack",
-        text: "Websites, React Native mobile apps, custom CRMs, Node/Postgres backends, WhatsApp & AI call bots — plus SEO, social, ads, and branding.",
-        whatsappText: "Hi FLEX LIFESTYLE, I'd like to discuss building a project.",
+        tag: "Quick brief",
+        text: "Pick what you're thinking about and I'll prep a quick WhatsApp message for our team of four:",
+        showStarters: true,
       });
       return;
     }
 
-    appendMessage({ sender: "user", text: "I want to chat with the team" });
-    appendMessage({
+    goToNextSection();
+  };
+
+  const handleStarterPick = (starter: (typeof PROJECT_STARTERS)[number]) => {
+    appendMessage({ sender: "user", text: starter.label });
+    replyWithBeat({
       sender: "bot",
-      tag: "Direct line",
-      text: "Say less — tap below to message the four of us directly on WhatsApp (or email jamanrao@gmail.com).",
-      whatsappText: DEFAULT_WHATSAPP_MSG,
+      tag: starter.label,
+      text: starter.reply,
+      whatsappText: starter.whatsapp,
+    });
+  };
+
+  const handleStoryReaction = (msgId: number, type: "haha" | "another") => {
+    if (type === "haha") {
+      setReactedStoryIds((prev) =>
+        prev.includes(msgId) ? prev : [...prev, msgId]
+      );
+      replyWithBeat({
+        sender: "bot",
+        tag: "True story",
+        text: "Real builders make real mistakes — we just laugh fast and fix faster. Want to hear another one or see how we work?",
+      });
+      return;
+    }
+    const storyNum = (storyIndexRef.current % FUNNY_INCIDENTS.length) + 1;
+    replyWithBeat({
+      sender: "bot",
+      tag: `Story #${storyNum}`,
+      text: getNextStory(),
+      isStory: true,
     });
   };
 
@@ -270,15 +295,17 @@ export function ScrollGuideBot() {
     setInputValue("");
     appendMessage({ sender: "user", text: trimmed });
     const reply = getKeywordReply(trimmed, currentSection, getNextStory);
-    appendMessage({
+    replyWithBeat({
       sender: "bot",
       tag: "Flexy",
       text: reply.text,
       whatsappText: reply.whatsappText,
+      isStory: reply.isStory,
     });
   };
 
   const activeGuide = SECTION_GUIDES[currentSection];
+  const tourPercent = Math.round((activeGuide.step / SECTION_ORDER.length) * 100);
   const showBubble = ready && !isOpen && !bubbleDismissed;
 
   return (
@@ -291,10 +318,13 @@ export function ScrollGuideBot() {
         >
           <div className="flexy-head">
             <div className="flexy-head-id">
-              <BotMascotIcon pupilX={pupilOffset.x} pupilY={pupilOffset.y} />
+              <BotAvatar size={40} />
               <div>
                 <div className="d flexy-name">Flexy</div>
-                <div className="m flexy-sub">Scroll guide · {activeGuide.tag}</div>
+                <div className="m flexy-sub">
+                  Stop {activeGuide.step}/{SECTION_ORDER.length} ·{" "}
+                  {activeGuide.label}
+                </div>
               </div>
             </div>
             <button
@@ -307,6 +337,10 @@ export function ScrollGuideBot() {
             </button>
           </div>
 
+          <div className="flexy-progress" aria-hidden="true">
+            <span style={{ width: `${tourPercent}%` }} />
+          </div>
+
           <div ref={scrollBodyRef} className="flexy-body" aria-live="polite">
             {messages.map((msg) => (
               <div
@@ -315,6 +349,43 @@ export function ScrollGuideBot() {
               >
                 {msg.tag && <span className="m flexy-msg-tag">{msg.tag}</span>}
                 <p>{msg.text}</p>
+
+                {msg.showStarters && (
+                  <div className="flexy-starters">
+                    {PROJECT_STARTERS.map((starter) => (
+                      <button
+                        key={starter.id}
+                        type="button"
+                        className="flexy-starter-btn"
+                        onClick={() => handleStarterPick(starter)}
+                      >
+                        {starter.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {msg.isStory && (
+                  <div className="flexy-reactions">
+                    <button
+                      type="button"
+                      className={`flexy-react-btn${
+                        reactedStoryIds.includes(msg.id) ? " is-done" : ""
+                      }`}
+                      onClick={() => handleStoryReaction(msg.id, "haha")}
+                    >
+                      {reactedStoryIds.includes(msg.id) ? "Noted!" : "Haha"}
+                    </button>
+                    <button
+                      type="button"
+                      className="flexy-react-btn"
+                      onClick={() => handleStoryReaction(msg.id, "another")}
+                    >
+                      Another one
+                    </button>
+                  </div>
+                )}
+
                 {msg.whatsappText && (
                   <a
                     href={buildWhatsAppLink(msg.whatsappText)}
@@ -327,6 +398,17 @@ export function ScrollGuideBot() {
                 )}
               </div>
             ))}
+
+            {isTyping && (
+              <div className="flexy-msg flexy-msg--bot flexy-typing">
+                <span className="m flexy-msg-tag">Flexy</span>
+                <div className="flexy-bars" aria-label="Flexy is typing">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flexy-chips">
@@ -360,15 +442,25 @@ export function ScrollGuideBot() {
 
       <div className="flexy-dock">
         {showBubble && (
-          <div className="flexy-toast" aria-live="polite">
+          <div key={currentSection} className="flexy-toast" aria-live="polite">
             <button
               type="button"
               className="flexy-toast-btn"
-              onClick={() => setIsOpen(true)}
+              onClick={openPanel}
             >
-              <span className="m flexy-toast-tag">{activeGuide.tag}</span>
+              <span className="m flexy-toast-tag">
+                {activeGuide.tag} · {activeGuide.step}/{SECTION_ORDER.length}
+              </span>
               <span className="flexy-toast-text">{activeGuide.bubble}</span>
             </button>
+            <div className="flexy-toast-actions">
+              <button type="button" onClick={openPanel}>
+                Chat
+              </button>
+              <button type="button" onClick={goToNextSection}>
+                Next &darr;
+              </button>
+            </div>
             <button
               type="button"
               className="flexy-toast-x"
@@ -388,11 +480,19 @@ export function ScrollGuideBot() {
           aria-expanded={isOpen}
           aria-label={isOpen ? "Minimize Flexy guide" : "Open Flexy guide"}
           onClick={() => {
-            setIsOpen((prev) => !prev);
-            setBubbleDismissed(false);
+            if (isOpen) {
+              setIsOpen(false);
+            } else {
+              openPanel();
+            }
           }}
         >
-          <BotMascotIcon pupilX={pupilOffset.x} pupilY={pupilOffset.y} />
+          <BotAvatar size={56} />
+          {!isOpen && unreadCount > 0 && (
+            <span className="flexy-badge" aria-label={`${unreadCount} new`}>
+              {unreadCount}
+            </span>
+          )}
         </button>
       </div>
     </aside>

@@ -2,13 +2,14 @@ import { CapabilitiesPath } from "./components/CapabilitiesPath";
 import { FloatingShowcase } from "./components/FloatingShowcase";
 import { ParticleTextCanvas } from "./components/ParticleTextCanvas";
 import { ScrollGuideBot } from "./components/ScrollGuideBot";
+import { ScrollProgressBar } from "./components/ScrollProgressBar";
+import { SelectedWork } from "./components/SelectedWork";
+import { StatsStrip } from "./components/StatsStrip";
 import { WelcomeSplash } from "./components/WelcomeSplash";
 import {
   FOOTER_LINKS,
   HERO_CHIPS,
   MARQUEE_ITEMS,
-  SELECTED_WORK,
-  STATS,
   WHATSAPP_URL,
 } from "./data/portfolio";
 
@@ -16,6 +17,7 @@ export default function Home() {
   return (
     <>
       <WelcomeSplash />
+      <ScrollProgressBar />
 
       <header className="nav">
         <a
@@ -72,139 +74,26 @@ export default function Home() {
         </div>
       </section>
 
-      <div
-        style={{
-          background: "#111110",
-          color: "#e8e6df",
-          overflow: "hidden",
-          padding: "22px 0",
-        }}
-      >
-        <div
-          className="d"
-          style={{
-            display: "flex",
-            gap: 56,
-            width: "max-content",
-            animation: "mq 30s linear infinite",
-            fontSize: 40,
-            whiteSpace: "nowrap",
-          }}
-        >
+      <div className="marquee-wrap">
+        <div className="d marquee-track">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
-            <span key={`${item}-${index}`}>{item}</span>
+            <span key={`${item}-${index}`} className="marquee-item">
+              <span>{item}</span>
+              <span className="marquee-sep" aria-hidden="true">
+                &#9670;
+              </span>
+            </span>
           ))}
         </div>
       </div>
 
       <CapabilitiesPath />
 
-      <section
-        id="work"
-        className="pad"
-        style={{ paddingTop: 120, paddingBottom: 60 }}
-      >
-        <div
-          className="rv"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            gap: 20,
-            marginBottom: 64,
-          }}
-        >
-          <h2 className="d" style={{ fontSize: "clamp(48px,8vw,120px)" }}>
-            Selected
-            <br />
-            work
-          </h2>
-          <div className="m">003 &nbsp;Scroll to stack</div>
-        </div>
-
-        {SELECTED_WORK.map((project) => (
-          <a
-            key={project.index}
-            href={project.href}
-            {...(project.external
-              ? { target: "_blank", rel: "noopener noreferrer" }
-              : {})}
-            className="pj"
-            style={{ top: project.stickyTop, background: project.background }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                gap: 32,
-              }}
-            >
-              <div>
-                <div
-                  className="m"
-                  style={
-                    project.metaColor ? { color: project.metaColor } : undefined
-                  }
-                >
-                  {project.meta}
-                </div>
-                <div className="d t">
-                  {project.titleLines[0]}
-                  <br />
-                  {project.titleLines[1]}
-                </div>
-              </div>
-              <div>
-                <p>{project.description}</p>
-                <span style={{ fontWeight: 500 }}>
-                  {project.ctaLabel} <span className="arr">&rarr;</span>
-                </span>
-              </div>
-            </div>
-            <div
-              className="shot"
-              style={{
-                background: project.shotBackground,
-                minHeight: 320,
-                display: "flex",
-                alignItems: "flex-end",
-                padding: 20,
-              }}
-            >
-              <span className="m" style={{ color: project.shotLabelColor }}>
-                {project.shotLabel}
-              </span>
-            </div>
-          </a>
-        ))}
-      </section>
+      <SelectedWork />
 
       <FloatingShowcase />
 
-      <section
-        id="stats"
-        className="pad"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(min(260px,100%),1fr))",
-          gap: 32,
-          paddingTop: 100,
-          paddingBottom: 100,
-        }}
-      >
-        {STATS.map((stat) => (
-          <div key={stat.label} className="rv">
-            <div className="d" style={{ fontSize: "clamp(72px,9vw,140px)" }}>
-              {stat.value}
-            </div>
-            <div className="m" style={{ marginTop: 14 }}>
-              {stat.label}
-            </div>
-          </div>
-        ))}
-      </section>
+      <StatsStrip />
 
       <section
         id="contact"
