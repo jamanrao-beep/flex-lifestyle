@@ -45,10 +45,7 @@ export default function Home() {
       <section id="top" className="hero">
         <ParticleTextCanvas text="FLEX LIFESTYLE" disperse stackLines />
         <div className="hk">
-          <span className="m">
-            <b />
-            Welcome &mdash; we build apps, websites and automation
-          </span>
+          <span className="m">Welcome</span>
         </div>
         <div className="hc">
           {HERO_CHIPS.map((chip) => (

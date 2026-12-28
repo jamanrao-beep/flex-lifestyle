@@ -341,7 +341,6 @@ export function CapabilitiesPath() {
         <div className="cap-flow-hud">
           <div className="cap-hud-status">
             <span className="m cap-hud-index">
-              <i />
               {activeCapability.index} / 0{CAPABILITIES.length}
             </span>
             <span className="d cap-hud-title">{activeCapability.title}</span>
@@ -539,7 +538,6 @@ export function CapabilitiesPath() {
                     <span className="m cap-card-idx">
                       Stage {cap.index} / 0{CAPABILITIES.length}
                     </span>
-                    <span className="cap-card-dot" aria-hidden="true" />
                   </div>
                   <span className="d cap-card-title">{cap.title}</span>
                   <p className="cap-card-desc">{cap.description}</p>
